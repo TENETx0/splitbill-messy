@@ -14,7 +14,10 @@ def _require_name(payload):
     name = payload.get("name")
     if not isinstance(name, str) or not name.strip():
         raise ValueError("name")
-    people = payload.get("participants")
+    return name, _require_people(payload.get("participants"))
+
+
+def _require_people(people):
     if not isinstance(people, list) or len(people) == 0:
         raise ValueError("participants")
     cleaned = []
@@ -24,7 +27,7 @@ def _require_name(payload):
         if person in cleaned:
             raise ValueError("duplicate")
         cleaned.append(person)
-    return name, cleaned
+    return cleaned
 
 
 @router.post("/groups")
@@ -32,7 +35,9 @@ def _require_name(payload):
 def post_group(payload: dict):
     name, participants = _require_name(payload)
     group_id = insert_group(name, participants)
-    return JSONResponse(status_code=201, content=group_payload(group_id, name, participants))
+    return JSONResponse(
+        status_code=201, content=group_payload(group_id, name, participants)
+    )
 
 
 @router.get("/groups/{group_id}")

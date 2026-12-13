@@ -7,7 +7,9 @@ def _split(amount_cents, participants, received):
     base, leftover = divmod(rupees, len(participants))
     shares = dict.fromkeys(participants, base * 100)
     # sorted() is stable, so a tie goes to the earlier name on this expense.
-    for person in sorted(participants, key=lambda name: received.get(name, 0))[:leftover]:
+    for person in sorted(participants, key=lambda name: received.get(name, 0))[
+        :leftover
+    ]:
         shares[person] += 100
         received[person] = received.get(person, 0) + 1
     # Anything under a rupee stays with the earliest name and is not counted.

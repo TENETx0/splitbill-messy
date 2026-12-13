@@ -50,7 +50,9 @@ def post_expense(group_id: int, payload: dict):
     group = get_group(group_id)
     if group is None:
         raise LookupError("missing")
-    payer, amount, description, participants = _check_expense(payload, group["participants"])
+    payer, amount, description, participants = _check_expense(
+        payload, group["participants"]
+    )
     expense_id = insert_expense(group_id, payer, amount, description, participants)
     return JSONResponse(
         status_code=201,

@@ -1,21 +1,30 @@
 from app.currency_utils import parse_rupees
 
 
+def _split(amount_cents, participants, received):
+    """Return each share in paise, updating the leftover-rupee counts in `received`."""
+    rupees, paise = divmod(amount_cents, 100)
+    base, leftover = divmod(rupees, len(participants))
+    shares = dict.fromkeys(participants, base * 100)
+    # sorted() is stable, so a tie goes to the earlier name on this expense.
+    for person in sorted(participants, key=lambda name: received.get(name, 0))[:leftover]:
+        shares[person] += 100
+        received[person] = received.get(person, 0) + 1
+    # Anything under a rupee stays with the earliest name and is not counted.
+    shares[participants[0]] += paise
+    return shares
+
+
 def balances_for(expenses, members):
+    """Net every expense, in the order recorded."""
     balances = {member: 0 for member in members}
+    received = {}
     for expense in expenses:
         amount_cents = parse_rupees(expense["amount"])
         participants = expense["participants"] or list(members)
-
-        whole_rupees, extra_cents = divmod(amount_cents, 100)
-        base_rupees, leftover_rupees = divmod(whole_rupees, len(participants))
-        base_cents, leftover_cents = divmod(extra_cents, len(participants))
-
         balances[expense["payer"]] += amount_cents
-        for index, person in enumerate(participants):
-            share_cents = ((base_rupees + (1 if index < leftover_rupees else 0)) * 100
-                           + base_cents + (1 if index < leftover_cents else 0))
-            balances[person] -= share_cents
+        for person, share in _split(amount_cents, participants, received).items():
+            balances[person] -= share
     return balances
 
 

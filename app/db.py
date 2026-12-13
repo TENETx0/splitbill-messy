@@ -55,6 +55,9 @@ def insert_group(name, participants):
 
 
 def get_group(group_id):
+    # SQLite ids are signed 64-bit; anything outside that range cannot exist.
+    if not -(2**63) <= group_id < 2**63:
+        return None
     conn = get_conn()
     try:
         row = conn.execute("SELECT id, name FROM groups WHERE id = ?", (group_id,)).fetchone()

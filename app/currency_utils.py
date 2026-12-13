@@ -1,6 +1,6 @@
 import re
 
-RUPEE_AMOUNT = re.compile(r"^(?:0|[1-9]\d*)\.\d{2}$")
+RUPEE_AMOUNT = re.compile(r"^(?:0|[1-9][0-9]*)\.[0-9]{2}$")
 
 
 def parse_rupees(value):

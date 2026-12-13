@@ -31,7 +31,8 @@ def settle(expenses, members):
         owed, debtor = debtors[i]
         due, creditor = creditors[j]
         paid = min(owed, due)
-        transfers.append({"from": debtor, "to": creditor, "amount": f"{paid // 100}.{paid % 100:02d}"})
+        amount = f"{paid // 100}.{paid % 100:02d}"
+        transfers.append({"from": debtor, "to": creditor, "amount": amount})
         owed -= paid
         due -= paid
         debtors[i] = (owed, debtor)
